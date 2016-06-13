@@ -51,18 +51,41 @@ Install citac:
 $ cd ~
 $ git clone https://github.com/citac/citac.git
 $ sudo ln -s ~/citac/bin/citac /usr/bin/citac
-$ cd ~/citac/var/specs/
+$ sudo cp ~/citac/install/docker-ptrace /etc/apparmor.d/
+$ sudo apparmor_parser -r /etc/apparmor.d/docker-ptrace
 ```
 
-Download test images (for building them, see below):
+Download the test images using the following command. If you like to build them instead, please skip this command.
 
 ```
 $ docker pull -a citac/environments
 ```
 
-In order to build the test images, run the following command. Please note that building the images may take up to 30 minutes. If you have already downloaded them (see command above), you do not need to build them.
+In order to build the test images, run the following commands. Please note that building the images may take **up to 30 minutes**. If you have already downloaded them (see command above), you do not need to build them.
 
 ```
 $ cd ~/citac/ext/docker/images
 $ ./build-images.sh
 ```
+
+Finally, verify that the installation was successful:
+
+```
+$ mkdir ~/citac/var/specs/verify-install.spec
+$ cd ~/citac/var/specs/verify-install.spec
+$ citac simple init
+$ citac simple os ubuntu-14.04
+$ echo "exec { '/bin/echo Hello World': }" > scripts/default
+$ sudo citac simple test
+$ citac simple results
+```
+
+The output of the last command should show a success message that no problems were detected. Please note that the first run of `citac simple test` needs to be executed with root privileges such that the kernel can be configured to allow tracing of processes other than child processes (setting [yama.ptrace_scope](https://www.kernel.org/doc/Documentation/security/Yama.txt) to 0). Subsequent runs in the current session do not require root privileges.
+
+**You are now ready to run citac!**
+
+# Notes on Usage
+
+The commands exposed to regular users are actually located under the subcommand `citac simple` in our main executable. As you have probably already noticed, the verification example already used the subcommand. You need to run `citac simple init` instead of `citac init` for this reason.
+
+Please note that configuration scripts **must** be located under `~/citac/var/specs/` (or whichever directory you installed citac in).
