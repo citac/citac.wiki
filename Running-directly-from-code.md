@@ -61,7 +61,7 @@ Download the test images using the following command. If you like to build them 
 $ docker pull -a citac/environments
 ```
 
-In order to build the test images, run the following commands. Please note that building the images may take **up to 30 minutes**. If you have already downloaded them (see command above), you do not need to build them.
+In order to build the test images, run the following commands. Please note that building the images usually takes **30 to 60 minutes**. If you have already downloaded them (see command above), you do not need to build them.
 
 ```
 $ cd ~/citac/ext/docker/images
